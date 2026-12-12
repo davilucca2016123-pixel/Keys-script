@@ -5,58 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerar Key - Mystic</title>
     <style>
-        body { background: #0b0515; color: #fff; font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; }
-        .box { background: #1e1230; padding: 3rem 2rem; border-radius: 20px; border: 2px solid #a06eff; box-shadow: 0 0 30px rgba(160,110,255,0.4); max-width: 400px; width: 90%; }
+        body { background: #0b0515; color: #fff; font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; padding: 1rem; }
+        .box { background: #1e1230; padding: 3rem 2rem; border-radius: 20px; border: 2px solid #a06eff; box-shadow: 0 0 30px rgba(160,110,255,0.4); max-width: 400px; width: 100%; }
         h1 { color: #d9b3ff; margin-bottom: 1rem; }
-        p { color: #b9a7d9; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        p { color: #b9a7d9; margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.5; }
         
         .btn { width: 100%; padding: 1rem; border-radius: 10px; font-weight: bold; border: none; cursor: pointer; font-size: 1.1rem; transition: 0.2s; margin-bottom: 1rem; display: block; text-decoration: none; box-sizing: border-box; }
         
-        .btn-gerar { background: #7d3ce8; color: #fff; }
-        .btn-gerar:hover:not(:disabled) { background: #9a5eff; }
+        /* Botão de Entrar no Discord */
+        .btn-discord { background: #5865F2; color: #fff; box-shadow: 0 0 15px rgba(88, 101, 242, 0.4); }
+        .btn-discord:hover { background: #4752C4; transform: scale(1.02); }
+        
+        /* Botão de Gerar Key (Começa escondido) */
+        .btn-gerar { background: #7d3ce8; color: #fff; display: none; }
+        .btn-gerar:hover:not(:disabled) { background: #9a5eff; transform: scale(1.02); }
         .btn-gerar.sucesso { background: #5fdb7a; color: #000; cursor: default; }
         
+        /* Botão de Ir para o Site */
         .btn-voltar { background: #00d4ff; color: #000; display: none; margin-top: 1.5rem; }
-        .btn-bloqueado { background: #ff3333; color: #fff; }
+        .btn-voltar:hover { background: #00e6ff; transform: scale(1.02); }
     </style>
 </head>
 <body>
 
     <div class="box">
         <h1>🔑 Gerar Key</h1>
+        <p id="instrucao">Para liberar o gerador, você precisa entrar no nosso servidor do Discord.</p>
         
-        <!-- TELA DE ACESSO LIBERADO -->
-        <div id="telaLiberada" style="display: none;">
-            <p>Verificação concluída! Clique abaixo para gerar sua key.</p>
-            <button id="btnGerar" class="btn btn-gerar" onclick="gerarKey()">Gerar Minha Key</button>
-            <a href="https://mystic-scripts.vercel.app/ id="btnIrParaSite" class="btn btn-voltar">Ir para o Site ➔</a>
-        </div>
-
-        <!-- TELA DE BLOQUEIO (Se tentar entrar direto) -->
-        <div id="telaBloqueada">
-            <p style="color: #ff6b6b;">❌ Acesso Negado!<br><br>Você precisa passar pelo encurtador primeiro.</p>
-            <a href="https://encurtador-sooty.vercel.app/" class="btn btn-bloqueado">Passar pelo Encurtador</a>
-        </div>
+        <!-- Botão do Discord (Passo 1) -->
+        <a href="https://discord.gg/MHcfTenPgN" target="_blank" onclick="liberarGerador()" id="btnDiscord" class="btn btn-discord">1. Entrar no Discord</a>
+        
+        <!-- Botão de Gerar Key (Passo 2 - Começa escondido) -->
+        <button id="btnGerar" class="btn btn-gerar" onclick="gerarKey()">2. Gerar Minha Key</button>
+        
+        <!-- Botão de Ir para o Site Principal -->
+        <a href="https://mystic-scripts.vercel.app/" id="btnIrParaSite" class="btn btn-voltar">Ir para o Site ➔</a>
     </div>
 
     <script>
-        // COLOQUE SEU LINK /EXEC DO APPS SCRIPT AQUI
+        // COLOQUE SEU LINK /EXEC AQUI
         const API_URL = "https://script.google.com/macros/s/AKfycbxZTwxaEM60UaAuXZ_VrUNQllp9yF2kx3aVPQFkr2g4MTdkqzT_N7VEKNkvRZ-qrxE7/exec";
 
-        // Verifica o "bilhete" que foi salvo no outro site
-        window.onload = function() {
-            const veioDoEncurtador = sessionStorage.getItem('veioDoEncurtador');
-            
-            if (veioDoEncurtador === 'true') {
-                // Se tem o bilhete, libera o gerador
-                document.getElementById('telaLiberada').style.display = 'block';
-                document.getElementById('telaBloqueada').style.display = 'none';
-            } else {
-                // Se não tem (tentou entrar direto), bloqueia
-                document.getElementById('telaLiberada').style.display = 'none';
-                document.getElementById('telaBloqueada').style.display = 'block';
-            }
-        };
+        // Função que esconde o botão do Discord e mostra o de gerar
+        function liberarGerador() {
+            document.getElementById('btnDiscord').style.display = 'none';
+            document.getElementById('btnGerar').style.display = 'block';
+            document.getElementById('instrucao').innerText = "Tudo certo! Clique abaixo para gerar sua key.";
+        }
 
         async function gerarKey() {
             const btn = document.getElementById('btnGerar');
@@ -77,10 +72,6 @@
                     
                     navigator.clipboard.writeText(data.key);
                     document.getElementById('btnIrParaSite').style.display = 'block';
-                    
-                    // Depois de gerar a key, apaga o bilhete. 
-                    // Se ele recarregar, vai ter que passar de novo.
-                    sessionStorage.removeItem('veioDoEncurtador');
                 } else {
                     btn.textContent = "Erro. Tente novamente.";
                     btn.disabled = false;
