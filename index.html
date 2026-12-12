@@ -10,15 +10,18 @@
         h1 { color: #d9b3ff; margin-bottom: 1rem; }
         p { color: #b9a7d9; margin-bottom: 1.5rem; font-size: 0.95rem; }
         
-        /* Botões */
         .btn { width: 100%; padding: 1rem; border-radius: 10px; font-weight: bold; border: none; cursor: pointer; font-size: 1.1rem; transition: 0.2s; margin-bottom: 1rem; display: block; text-decoration: none; box-sizing: border-box; }
         
-        /* Botão de Gerar Key */
-        .btn-gerar { background: #7d3ce8; color: #fff; }
+        /* Botão Encurtador */
+        .btn-encurtador { background: #00d4ff; color: #000; box-shadow: 0 0 15px rgba(0, 212, 255, 0.4); }
+        .btn-encurtador:hover { background: #00e6ff; transform: scale(1.02); }
+        
+        /* Botão Gerar */
+        .btn-gerar { background: #7d3ce8; color: #fff; display: none; }
         .btn-gerar:hover:not(:disabled) { background: #9a5eff; }
         .btn-gerar.sucesso { background: #5fdb7a; color: #000; cursor: default; }
         
-        /* Botão de Ir para o Site */
+        /* Botão Ir para o Site */
         .btn-voltar { background: #00d4ff; color: #000; display: none; margin-top: 1.5rem; box-shadow: 0 0 15px rgba(0, 212, 255, 0.4); }
         .btn-voltar:hover { background: #00e6ff; transform: scale(1.02); }
     </style>
@@ -28,15 +31,18 @@
     <div class="box">
         <h1>🔑 Gerar Key</h1>
         
-        <div id="conteudoGerador" style="display: none;">
-            <p>Clique no botão abaixo para gerar sua chave de acesso.</p>
-            <button id="btnGerar" class="btn btn-gerar" onclick="gerarKey()">Gerar Minha Key</button>
-            <a href="https://mystic-scripts.vercel.app/" id="btnIrParaSite" class="btn btn-voltar">Ir para o Site ➔</a>
+        <!-- TELA 1: BLOQUEADO -->
+        <div id="telaBloqueio">
+            <p>Para gerar sua key, você precisa passar pelo nosso encurtador.</p>
+            <!-- Troque o link abaixo pelo seu encurtador -->
+            <a href="https://encurtador-sooty.vercel.app/" onclick="marcarIda()" class="btn btn-encurtador">Ir para o Encurtador</a>
         </div>
 
-        <div id="conteudoBloqueado">
-            <p style="color: #ff6b6b;">❌ Acesso Negado!<br><br>Você precisa passar pelo encurtador para acessar o gerador de keys.</p>
-            <a href="https://encurtador-sooty.vercel.app/" class="btn btn-gerar" style="background: #ff3333;">Ir para o Encurtador</a>
+        <!-- TELA 2: LIBERADO -->
+        <div id="telaGerador" style="display: none;">
+            <p>Verificação concluída! Clique abaixo para gerar sua key.</p>
+            <button id="btnGerar" class="btn btn-gerar" onclick="gerarKey()" style="display: block;">Gerar Minha Key</button>
+            <a href="https://mystic-scripts.vercel.app/" id="btnIrParaSite" class="btn btn-voltar">Ir para o Site ➔</a>
         </div>
     </div>
 
@@ -44,20 +50,28 @@
         // COLOQUE SEU LINK /EXEC DO APPS SCRIPT AQUI
         const API_URL = "https://script.google.com/macros/s/AKfycbxZTwxaEM60UaAuXZ_VrUNQllp9yF2kx3aVPQFkr2g4MTdkqzT_N7VEKNkvRZ-qrxE7/exec";
 
-        // Verifica se a URL tem "?acesso=true"
-        const urlParams = new URLSearchParams(window.location.search);
-        const acessoLiberado = urlParams.get('acesso');
-
-        if (acessoLiberado === 'true') {
-            // Se passou pelo encurtador, mostra o gerador
-            document.getElementById('conteudoGerador').style.display = 'block';
-            document.getElementById('conteudoBloqueado').style.display = 'none';
-        } else {
-            // Se não passou, bloqueia
-            document.getElementById('conteudoGerador').style.display = 'none';
-            document.getElementById('conteudoBloqueado').style.display = 'block';
+        // 1. Função chamada quando o usuário clica para ir ao encurtador
+        function marcarIda() {
+            // Salva no navegador que ele foi ao encurtador
+            localStorage.setItem('passouNoEncurtador', 'true');
         }
 
+        // 2. Verifica se ele já tinha ido ao encurtador antes (ao carregar a página)
+        window.onload = function() {
+            const jaPassou = localStorage.getItem('passouNoEncurtador');
+            
+            if (jaPassou === 'true') {
+                // Se ele já foi, libera a tela de gerar
+                document.getElementById('telaBloqueio').style.display = 'none';
+                document.getElementById('telaGerador').style.display = 'block';
+            } else {
+                // Se não foi (link direto), mantém bloqueado
+                document.getElementById('telaBloqueio').style.display = 'block';
+                document.getElementById('telaGerador').style.display = 'none';
+            }
+        };
+
+        // 3. Função para gerar a key
         async function gerarKey() {
             const btn = document.getElementById('btnGerar');
             btn.textContent = "Gerando...";
@@ -76,8 +90,10 @@
                     btn.classList.add('sucesso');
                     
                     navigator.clipboard.writeText(data.key);
-                    
                     document.getElementById('btnIrParaSite').style.display = 'block';
+                    
+                    // Limpa a marcação para que ele não gere outra key sem passar pelo encurtador de novo
+                    localStorage.removeItem('passouNoEncurtador');
                 } else {
                     btn.textContent = "Erro. Tente novamente.";
                     btn.disabled = false;
